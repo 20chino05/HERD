@@ -1,0 +1,43 @@
+========================================
+x-cube-n6-ai-people-detection v2.2.0 (dev)
+Build date & time: Nov 29 2026 14:19:27
+Compiler: GCC 14.3.1
+HAL: 1.3.0
+STEdgeAI Tools: 3.0.0
+NN model: quantized_tiny_yolo_v2_224__OE_3_3_1
+========================================
+herd: camera init ok, sensor id 3 (IMX335 is 3)
+herd: t=1s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=2s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=3s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=4s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=5s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=6s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=7s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=8s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=9s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=10s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=11s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=12s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=13s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=14s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=15s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=16s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=17s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=18s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=19s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=20s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=21s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=22s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=23s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=24s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=25s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=26s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=27s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=28s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=29s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=30s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=31s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=32s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=33s vsync=0 pipe1=0 pipe2=0 err=0
+herd: t=34s vsync=0 pipe1=0 pipe2=0 err=0

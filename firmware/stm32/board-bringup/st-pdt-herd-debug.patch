@@ -1,0 +1,270 @@
+diff --git a/Lib/Camera_Middleware/sensors/cmw_imx335.c b/Lib/Camera_Middleware/sensors/cmw_imx335.c
+index 932a7ff..917d431 100644
+--- a/Lib/Camera_Middleware/sensors/cmw_imx335.c
++++ b/Lib/Camera_Middleware/sensors/cmw_imx335.c
+@@ -253,7 +253,18 @@ static int32_t CMW_IMX335_Start(void *io_ctx)
+       return CMW_ERROR_PERIPH_FAILURE;
+   }
+ #endif
+-  return IMX335_Start(&((CMW_IMX335_t *)io_ctx)->ctx_driver);
++  { /* HERD DEBUG: CSI lane state around the sensor start */
++    int32_t r;
++    unsigned k;
++    printf("herd: csi sr1 before sensor start: %08lx\n", (unsigned long)CSI->SR1);
++    r = IMX335_Start(&((CMW_IMX335_t *)io_ctx)->ctx_driver);
++    for (k = 0; k < 10; k++) {
++      printf("herd: csi +%u ms after start: sr1=%08lx sr0=%08lx\n", 20 + k * 5,
++             (unsigned long)CSI->SR1, (unsigned long)CSI->SR0);
++      ((CMW_IMX335_t *)io_ctx)->Delay(5);
++    }
++    return r;
++  }
+ }
+ 
+ static int32_t CMW_IMX335_Run(void *io_ctx)
+@@ -269,6 +280,23 @@ static int32_t CMW_IMX335_Run(void *io_ctx)
+   return CMW_ERROR_NONE;
+ }
+ 
++/* HERD DEBUG: register read-back for the app */
++#include <stdio.h>
++static CMW_IMX335_t *herd_imx335_ctx;
++int herd_imx335_read(uint16_t reg, uint8_t *val)
++{
++  if (herd_imx335_ctx == NULL)
++    return -1;
++  return herd_imx335_ctx->ctx_driver.IO.ReadReg(herd_imx335_ctx->ctx_driver.IO.Address, reg, val, 1);
++}
++#include "stm32n6xx_hal.h"
++int herd_imx335_write(uint16_t reg, uint8_t val)
++{
++  if (herd_imx335_ctx == NULL)
++    return -1;
++  return herd_imx335_ctx->ctx_driver.IO.WriteReg(herd_imx335_ctx->ctx_driver.IO.Address, reg, &val, 1);
++}
++
+ static void CMW_IMX335_PowerOn(CMW_IMX335_t *io_ctx)
+ {
+   /* Note: According to the IMX335 datasheet (E18112A84), the power-on sequence
+@@ -296,11 +324,13 @@ static void CMW_IMX335_PowerOn(CMW_IMX335_t *io_ctx)
+    *  ShutdownPin PC8 (CN14-17) -- (CN1-17) NRST_CAM  -- 1V8 (CN2-10) RESET (XCLR?)
+    *  EnablePin   PD2 (CN14-18) -- (CN1-18) EN_MODULE -- 1V2 enable (CN2-6) DVDD
+    */
+-  io_ctx->EnablePin(1);   /* Enable MB1854 1V2: DVDD and 24MHz CAM_CLK*/
+-  io_ctx->ShutdownPin(0); /* Set RESET low */
+-  io_ctx->Delay(1);       /* Hold RESET low for at least 500 ns after power supply have finished rising */
+-  io_ctx->ShutdownPin(1); /* Release RESET */
+-  io_ctx->Delay(1);      /* Wait for sensor to be ready */
++  io_ctx->EnablePin(0);   /* HERD: both control lines low for 1 s: does the module lose power? */
++  io_ctx->ShutdownPin(0);
++  io_ctx->Delay(1000);
++  io_ctx->EnablePin(1);
++  io_ctx->Delay(10);
++  io_ctx->ShutdownPin(1);
++  io_ctx->Delay(300);     /* HERD: regulators, oscillator and sensor boot before the first I2C read */
+ }
+ 
+ static void CMW_IMX335_VsyncEventCallback(void *io_ctx, uint32_t pipe)
+@@ -330,7 +360,8 @@ static void CMW_IMX335_FrameEventCallback(void *io_ctx, uint32_t pipe)
+ int CMW_IMX335_Probe(CMW_IMX335_t *io_ctx, CMW_Sensor_if_t *imx335_if)
+ {
+   int ret = CMW_ERROR_NONE;
+-  uint32_t id;
++  uint32_t id = 0xffffffffu;
++  herd_imx335_ctx = io_ctx; /* HERD DEBUG */
+   io_ctx->ctx_driver.IO.Address = io_ctx->Address;
+   io_ctx->ctx_driver.IO.Init = io_ctx->Init;
+   io_ctx->ctx_driver.IO.DeInit = io_ctx->DeInit;
+@@ -347,13 +378,45 @@ int CMW_IMX335_Probe(CMW_IMX335_t *io_ctx, CMW_Sensor_if_t *imx335_if)
+   }
+ 
+   ret = IMX335_ReadID(&io_ctx->ctx_driver, &id);
++  printf("herd: imx335 probe i2c addr 0x%02x: readid ret=%d reg0x3912=0x%02lx\n", /* HERD DEBUG */
++         (unsigned)io_ctx->Address, (int)ret, (unsigned long)id);
++  { /* HERD DEBUG: does the sensor settle? poll 0x3912 and 0x3000 for 2 s */
++    unsigned k;
++    uint8_t last = 0xff;
++    for (k = 0; k < 40; k++) {
++      uint8_t v = 0xee, s = 0xee;
++      int32_t r = io_ctx->ctx_driver.IO.ReadReg(io_ctx->Address, 0x3912, &v, 1);
++      io_ctx->ctx_driver.IO.ReadReg(io_ctx->Address, 0x3000, &s, 1);
++      if (k == 0 || v != last || k == 39)
++        printf("herd:  +%u ms: ret=%ld 0x3912=%02x 0x3000=%02x\n", k * 50, (long)r, v, s);
++      last = v;
++      io_ctx->Delay(50);
++    }
++  }
++  { /* HERD DEBUG: reset-state registers, before any init write */
++    static const uint16_t rr[] = { 0x3000, 0x3001, 0x3002, 0x3018, 0x3030, 0x3031, 0x3032, 0x3034, 0x3035,
++                                   0x300c, 0x300d, 0x314c, 0x3a00, 0x3a01, 0x3910, 0x3911, 0x3912, 0x3913 };
++    unsigned k;
++    printf("herd: reset-state regs:");
++    for (k = 0; k < sizeof(rr) / sizeof(rr[0]); k++) {
++      uint8_t v = 0;
++      int32_t r = io_ctx->ctx_driver.IO.ReadReg(io_ctx->Address, rr[k], &v, 1);
++      if (k % 9 == 0)
++        printf("\nherd:  ");
++      if (r == 0)
++        printf(" %04x=%02x", rr[k], v);
++      else
++        printf(" %04x=ERR%ld", rr[k], (long)r);
++    }
++    printf("\n");
++  }
+   if (ret != IMX335_OK)
+   {
+     return CMW_ERROR_COMPONENT_FAILURE;
+   }
+   if (id != IMX335_CHIP_ID)
+   {
+-      ret = CMW_ERROR_UNKNOWN_COMPONENT;
++      printf("herd: reg 0x3912 != 0x00, HERD DEBUG build continues anyway\n");
+   }
+ 
+   memset(imx335_if, 0, sizeof(*imx335_if));
+diff --git a/Src/app.c b/Src/app.c
+index 7ec6ba6..5c7c1a0 100644
+--- a/Src/app.c
++++ b/Src/app.c
+@@ -237,6 +237,79 @@ static StaticTask_t dp_thread;
+ static StackType_t dp_thread_stack[2 *configMINIMAL_STACK_SIZE];
+ static StaticTask_t isp_thread;
+ static StackType_t isp_thread_stack[2 *configMINIMAL_STACK_SIZE];
++
++/* HERD DEBUG: stream counters printed once a second on the console */
++#include <stdio.h>
++volatile uint32_t herd_dbg_vsync, herd_dbg_f1, herd_dbg_f2, herd_dbg_err, herd_dbg_sof;
++extern int herd_imx335_read(uint16_t reg, uint8_t *val);
++void HAL_DCMIPP_CSI_StartOfFrameEventCallback(DCMIPP_HandleTypeDef *hdcmipp, uint32_t VirtualChannel)
++{
++  (void)hdcmipp; (void)VirtualChannel;
++  herd_dbg_sof++;
++}
++volatile uint32_t herd_dbg_lerr0, herd_dbg_lerr1, herd_dbg_gerr;
++extern int herd_imx335_write(uint16_t reg, uint8_t val);
++void HAL_DCMIPP_CSI_LineErrorCallback(DCMIPP_HandleTypeDef *hdcmipp, uint32_t DataLane)
++{
++  (void)hdcmipp;
++  if (DataLane == DCMIPP_CSI_DATA_LANE0)
++    herd_dbg_lerr0++;
++  else
++    herd_dbg_lerr1++;
++}
++void HAL_DCMIPP_ErrorCallback(DCMIPP_HandleTypeDef *hdcmipp)
++{
++  (void)hdcmipp;
++  herd_dbg_gerr++;
++}
++static void herd_dump_sensor(const char *tag)
++{
++  static const uint16_t regs[] = {
++    0x3000, 0x3001, 0x3002, 0x3004, 0x300c, 0x300d, 0x3018, 0x302c, 0x302e, 0x3030,
++    0x3031, 0x3034, 0x3035, 0x3050, 0x3056, 0x3074, 0x3076, 0x314c, 0x314d, 0x315a,
++    0x3168, 0x316a, 0x319d, 0x319e, 0x31a1, 0x341c, 0x341d, 0x3a00, 0x3a01, 0x3912,
++  };
++  unsigned i;
++  printf("herd: sensor regs (%s):", tag);
++  for (i = 0; i < sizeof(regs) / sizeof(regs[0]); i++) {
++    uint8_t v = 0;
++    int r = herd_imx335_read(regs[i], &v);
++    if (i % 10 == 0)
++      printf("\nherd:  ");
++    if (r == 0)
++      printf(" %04x=%02x", regs[i], v);
++    else
++      printf(" %04x=ERR%d", regs[i], r);
++  }
++  printf("\n");
++}
++static StaticTask_t herd_dbg_thread;
++static StackType_t herd_dbg_thread_stack[2 * configMINIMAL_STACK_SIZE];
++static void herd_dbg_thread_fct(void *arg)
++{
++  uint32_t t = 0;
++  while (1) {
++    vTaskDelay(pdMS_TO_TICKS(1000));
++    t++;
++    printf("herd: t=%lus vsync=%lu pipe1=%lu pipe2=%lu err=%lu sof=%lu lerr=%lu/%lu gerr=%lu csi_sr0=%08lx sr1=%08lx\n",
++           (unsigned long)t, (unsigned long)herd_dbg_vsync, (unsigned long)herd_dbg_f1,
++           (unsigned long)herd_dbg_f2, (unsigned long)herd_dbg_err, (unsigned long)herd_dbg_sof,
++           (unsigned long)herd_dbg_lerr0, (unsigned long)herd_dbg_lerr1, (unsigned long)herd_dbg_gerr,
++           (unsigned long)CSI->SR0, (unsigned long)CSI->SR1);
++    if (t == 3 || t == 10)
++      herd_dump_sensor(t == 3 ? "t=3s" : "t=10s");
++    if (t % 16 == 8) { /* HERD DEBUG: sensor to standby, do the lanes change? */
++      int w = herd_imx335_write(0x3000, 0x01);
++      vTaskDelay(pdMS_TO_TICKS(100));
++      printf("herd: standby written (ret %d): csi sr1=%08lx\n", w, (unsigned long)CSI->SR1);
++    }
++    if (t % 16 == 0) {
++      int w = herd_imx335_write(0x3000, 0x00);
++      vTaskDelay(pdMS_TO_TICKS(100));
++      printf("herd: streaming written (ret %d): csi sr1=%08lx\n", w, (unsigned long)CSI->SR1);
++    }
++  }
++}
+ static SemaphoreHandle_t isp_sem;
+ static StaticSemaphore_t isp_sem_buffer;
+ 
+@@ -1016,6 +1089,11 @@ void app_run()
+ 
+   /*** Camera Init ************************************************************/  
+   CAM_Init();
++  { /* HERD DEBUG */
++    CMW_Sensor_Name_t herd_sensor = CMW_UNKNOWN_Sensor;
++    CMW_CAMERA_GetSensorName(&herd_sensor);
++    printf("herd: camera init ok, sensor id %d (IMX335 is %d)\n", (int)herd_sensor, (int)CMW_IMX335_Sensor);
++  }
+ 
+   /* sems + mutex init */
+   isp_sem = xSemaphoreCreateCountingStatic(1, 0, &isp_sem_buffer);
+@@ -1027,6 +1105,8 @@ void app_run()
+ 
+   /* Start LCD Display camera pipe stream */
+   CAM_DisplayPipe_Start(lcd_bg_buffer[0], CMW_MODE_CONTINUOUS);
++  vTaskDelay(pdMS_TO_TICKS(50)); /* HERD DEBUG */
++  herd_dump_sensor("50 ms after start");
+ 
+   /* threads init */
+   hdl = xTaskCreateStatic(nn_thread_fct, "nn", configMINIMAL_STACK_SIZE * 2, NULL, nn_priority, nn_thread_stack,
+@@ -1041,10 +1121,18 @@ void app_run()
+   hdl = xTaskCreateStatic(isp_thread_fct, "isp", configMINIMAL_STACK_SIZE * 2, NULL, isp_priority, isp_thread_stack,
+                           &isp_thread);
+   assert(hdl != NULL);
++  /* HERD DEBUG */
++  hdl = xTaskCreateStatic(herd_dbg_thread_fct, "herd_dbg", configMINIMAL_STACK_SIZE * 2, NULL, dp_priority,
++                          herd_dbg_thread_stack, &herd_dbg_thread);
++  assert(hdl != NULL);
+ }
+ 
+ int CMW_CAMERA_PIPE_FrameEventCallback(uint32_t pipe)
+ {
++  if (pipe == DCMIPP_PIPE1)
++    herd_dbg_f1++; /* HERD DEBUG */
++  else if (pipe == DCMIPP_PIPE2)
++    herd_dbg_f2++; /* HERD DEBUG */
+   if (pipe == DCMIPP_PIPE1)
+     app_main_pipe_frame_event();
+   else if (pipe == DCMIPP_PIPE2)
+@@ -1055,6 +1143,7 @@ int CMW_CAMERA_PIPE_FrameEventCallback(uint32_t pipe)
+ 
+ int CMW_CAMERA_PIPE_VsyncEventCallback(uint32_t pipe)
+ {
++  herd_dbg_vsync++; /* HERD DEBUG */
+   if (pipe == DCMIPP_PIPE1)
+     app_main_pipe_vsync_event();
+ 
+diff --git a/Src/app_cam.c b/Src/app_cam.c
+index fe5e54f..a002eca 100644
+--- a/Src/app_cam.c
++++ b/Src/app_cam.c
+@@ -123,7 +123,9 @@ void CAM_IspUpdate(void)
+   assert(ret == CMW_ERROR_NONE);
+ }
+ 
++extern volatile uint32_t herd_dbg_err; /* HERD DEBUG */
+ void CMW_CAMERA_PIPE_ErrorCallback(uint32_t pipe)
+ {
++  herd_dbg_err++; /* HERD DEBUG */
+   /* FIXME : Need to tune sensor/ipplug so we can remove this implementation */
+ }

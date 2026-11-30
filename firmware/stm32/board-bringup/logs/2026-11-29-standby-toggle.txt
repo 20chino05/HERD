@@ -1,0 +1,65 @@
+herd: t=816s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=817s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+========================================
+x-cube-n6-ai-people-detection v2.2.0 (dev)
+Build date & time: Nov 29 2026 17:16:09
+Compiler: GCC 14.3.1
+HAL: 1.3.0
+STEdgeAI Tools: 3.0.0
+NN model: quantized_tiny_yolo_v2_224__OE_3_3_1
+========================================
+herd: imx335 probe i2c addr 0x34: readid ret=0 reg0x3912=0x33
+herd:  +0 ms: ret=0 0x3912=33 0x3000=00
+herd:  +1950 ms: ret=0 0x3912=33 0x3000=00
+herd: reset-state regs:
+herd:   3000=00 3001=00 3002=00 3018=04 3030=94 3031=11 3032=00 3034=26 3035=02
+herd:   300c=3b 300d=2a 314c=c6 3a00=01 3a01=01 3910=50 3911=24 3912=33 3913=15
+herd: reg 0x3912 != 0x00, HERD DEBUG build continues anyway
+herd: camera init ok, sensor id 3 (IMX335 is 3)
+herd: csi sr1 before sensor start: 76180000
+herd: csi +20 ms after start: sr1=66180000 sr0=00020000
+herd: csi +25 ms after start: sr1=66180000 sr0=00020000
+herd: csi +30 ms after start: sr1=66180000 sr0=00020000
+herd: csi +35 ms after start: sr1=66180000 sr0=00020000
+herd: csi +40 ms after start: sr1=66180000 sr0=00020000
+herd: csi +45 ms after start: sr1=66180000 sr0=00020000
+herd: csi +50 ms after start: sr1=66180000 sr0=00020000
+herd: csi +55 ms after start: sr1=66180000 sr0=00020000
+herd: csi +60 ms after start: sr1=66180000 sr0=00020000
+herd: csi +65 ms after start: sr1=66180000 sr0=00020000
+herd: sensor regs (50 ms after start):
+herd:   3000=00 3001=00 3002=00 3004=00 300c=3b 300d=2a 3018=04 302c=3c 302e=20 3030=94
+herd:   3031=11 3034=26 3035=02 3050=00 3056=98 3074=c8 3076=30 314c=c6 314d=00 315a=02
+herd:   3168=a0 316a=7e 319d=00 319e=01 31a1=00 341c=ff 341d=01 3a00=01 3a01=01 3912=33
+herd: t=1s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=2s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=3s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: sensor regs (t=3s):
+herd:   3000=00 3001=00 3002=00 3004=00 300c=3b 300d=2a 3018=04 302c=3c 302e=20 3030=94
+herd:   3031=11 3034=26 3035=02 3050=00 3056=98 3074=c8 3076=30 314c=c6 314d=00 315a=02
+herd:   3168=a0 316a=7e 319d=00 319e=01 31a1=00 341c=ff 341d=01 3a00=01 3a01=01 3912=33
+herd: t=4s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=5s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=6s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=7s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=8s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: standby written (ret 0): csi sr1=76180000
+herd: t=9s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=10s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: sensor regs (t=10s):
+herd:   3000=01 3001=00 3002=00 3004=00 300c=3b 300d=2a 3018=04 302c=3c 302e=20 3030=94
+herd:   3031=11 3034=26 3035=02 3050=00 3056=98 3074=c8 3076=30 314c=c6 314d=00 315a=02
+herd:   3168=a0 316a=7e 319d=00 319e=01 31a1=00 341c=ff 341d=01 3a00=01 3a01=01 3912=33
+herd: t=11s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=12s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=13s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=14s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=15s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: t=16s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=76180000
+herd: streaming written (ret 0): csi sr1=66180000
+herd: t=17s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=18s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=19s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=20s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=21s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
+herd: t=22s vsync=0 pipe1=0 pipe2=0 err=0 sof=0 lerr=0/0 gerr=0 csi_sr0=00020000 sr1=66180000
