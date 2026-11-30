@@ -62,6 +62,11 @@ and [weeks 8–9](Docs/software/2026-11-23-ai-weeks-8-9.md), and [`ai/README.md`
 
 Details and purchase status are in the [parts list](Docs/parts-list.md).
 
+Bring-up status (November 29, 2026): the Nucleo runs ST's people-detection firmware from its flash,
+prints to a serial console and shows up on a PC as a USB webcam; the InnoMaker IMX335 module is
+detected and configured but does not stream yet. Evidence and the fix path:
+[board bring-up write-up](Docs/software/2026-11-29-board-bring-up.md).
+
 ## Team
 
 Roles are carried over from SAFE-Swarm and may change.
@@ -82,4 +87,5 @@ Faculty Advisor: Boris Vaisband
 - [AI, Fall weeks 6–7](Docs/software/2026-11-15-ai-weeks-6-7.md): ST's person re-identification model and the firmware's tracker measured on public datasets; settings for app_config.h
 - [AI, Fall weeks 8–9](Docs/software/2026-11-23-ai-weeks-8-9.md): the lingering rule and the servo follow law measured on labeled video, the firmware changes that came out of it, C-vs-Python parity, and what the V1 schematic means for the firmware
 - [AI setup and usage](ai/README.md): how to install and run the detector, the accuracy checks, and the local demo page (`python ai/scripts/demo_server.py`) that shows weeks 4 to 9 with the pipeline running live
+- [Board bring-up, Fall week 10](Docs/software/2026-11-29-board-bring-up.md): the NUCLEO-N657X0-Q running ST's firmware from a Windows PC, why the InnoMaker camera does not stream, what to measure, and what it means for the V1 schematic (how-to in `firmware/stm32/board-bringup/`)
 - [Legacy: SAFE-Swarm](legacy/README.md): the original drone project, archived October 16, 2026
