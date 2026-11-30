@@ -1,0 +1,2 @@
+# Patch files must stay byte-exact: git apply needs their line endings to match the LF sources they patch
+*.patch -text
